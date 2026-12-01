@@ -10,6 +10,12 @@ OUT="$HERE/build-manual"
 APP="$HERE/app/src/main"
 PKG="com.varya.mentions"
 JAR="/c/Program Files/Java/jdk-21.0.12/bin/jar.exe"
+KS="$HERE/release.keystore"
+
+if [ ! -f "$KS" ]; then
+  echo 'Скопируйте release.keystore из приватного репозитория CRISPTIMO/env в android/release.keystore.' >&2
+  exit 1
+fi
 
 # распаковать скачанные архивы, если ещё не распакованы
 if [ ! -d "$TOOLS" ]; then
@@ -68,11 +74,6 @@ cmd /c "$(cygpath -w "$D8_BAT")"
 (cd "$OUT/dex" && "$JAR" -uMf "$(cygpath -m "$OUT/unsigned.apk")" classes.dex)
 
 echo "→ подпись"
-KS="$HERE/release.keystore"
-if [ ! -f "$KS" ]; then
-  keytool -genkeypair -keystore "$(cygpath -m "$KS")" -alias mentions -keyalg RSA -keysize 2048 \
-    -validity 36500 -storepass mentions -keypass mentions -dname "CN=Mentions" >/dev/null
-fi
 W_ALIGNED="$(cygpath -m "$OUT/aligned.apk")"
 W_FINAL="$(cygpath -m "$HERE/../Schetchik.apk")"
 "$BT/zipalign.exe" -f -p 4 "$W_OUT/unsigned.apk" "$W_ALIGNED"

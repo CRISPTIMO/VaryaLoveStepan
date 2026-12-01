@@ -7,6 +7,11 @@ $Out      = Join-Path $Here "build-manual"
 $App      = Join-Path $Here "app\src\main"
 $Pkg      = "com.varya.mentions"
 $JavaHome = "C:\Program Files\Java\jdk-21.0.12"
+$KS       = Join-Path $Here "release.keystore"
+
+if (-not (Test-Path -LiteralPath $KS -PathType Leaf)) {
+    throw "Copy release.keystore from the private CRISPTIMO/env repo to android/release.keystore."
+}
 
 # --- Найти инструменты -------------------------------------------------------
 $PlatformDir = Get-ChildItem "$DL\platform" -Recurse -Filter "android.jar" |
@@ -22,7 +27,6 @@ $ZipAlign  = Join-Path $BtDir "zipalign.exe"
 $Apksigner = Join-Path $BtDir "apksigner.bat"
 $Javac     = Join-Path $JavaHome "bin\javac.exe"
 $Jar       = Join-Path $JavaHome "bin\jar.exe"
-$Keytool   = Join-Path $JavaHome "bin\keytool.exe"
 
 # --- Подготовка ---------------------------------------------------------------
 if (Test-Path $Out) { Remove-Item $Out -Recurse -Force }
@@ -84,12 +88,6 @@ Pop-Location
 
 # --- Подпись ------------------------------------------------------------------
 Write-Host "→ подпись"
-$KS = Join-Path $Here "release.keystore"
-if (-not (Test-Path $KS)) {
-    & $Keytool -genkeypair -keystore $KS -alias mentions -keyalg RSA -keysize 2048 `
-        -validity 36500 -storepass mentions -keypass mentions -dname "CN=Mentions" | Out-Null
-}
-
 $Final = Join-Path $Root "Schetchik.apk"
 & $ZipAlign -f -p 4 "$Out\unsigned.apk" "$Out\aligned.apk"
 if ($LASTEXITCODE -ne 0) { throw "zipalign failed" }
